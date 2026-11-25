@@ -323,9 +323,56 @@
 
   .gl-view{display:none;}
   .gl-view.active{display:block;}
+
+  /* ===== Etat du mode hors ligne ===== */
+  .offwrap{margin-top:16px;text-align:center;}
+  .stat{display:inline-block;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid;line-height:1.35;}
+  .stat.ok{color:var(--ok);background:var(--ok-bg);border-color:var(--ok);}
+  .stat.wait{color:#8a6100;background:#FFF6DA;border-color:var(--gold);}
+  .stat.warn{color:var(--err);background:var(--err-bg);border-color:var(--err);}
+  .offwrap .ver{font-size:11px;color:#6b7686;margin-top:6px;}
+  /* ===== Bouton installer (PWA) ===== */
+  #pwa-install-btn{
+    position:fixed; right:14px; bottom:14px; z-index:9999;
+    display:none; align-items:center; gap:8px;
+    background:var(--gold); color:var(--navy); border:0; border-radius:999px;
+    padding:12px 18px; font:700 14px "Segoe UI",Arial,sans-serif;
+    box-shadow:0 6px 18px rgba(0,0,0,.4); cursor:pointer;
+  }
+  #pwa-install-btn:active{transform:scale(.97);}
+  #pwa-help{
+    position:fixed; inset:0; z-index:10000; display:none;
+    background:rgba(0,0,0,.6); align-items:center; justify-content:center; padding:20px;
+  }
+  #pwa-help .box{
+    background:var(--paper); color:var(--ink); border-radius:14px; max-width:380px; width:100%;
+    padding:20px; border-top:4px solid var(--gold); font:14px/1.5 "Segoe UI",Arial,sans-serif;
+  }
+  #pwa-help h3{margin:0 0 10px; color:var(--navy); font-size:16px;}
+  #pwa-help ol{margin:0 0 14px; padding-left:20px;}
+  #pwa-help button{
+    width:100%; background:var(--navy); color:#fff; border:0; border-radius:8px;
+    padding:11px; font-weight:700; font-size:14px;
+  }
 </style>
+
 </head>
 <body>
+
+<!-- ===== Bouton Installer ===== -->
+<button id="pwa-install-btn" type="button">📲 Installer l'application</button>
+<div id="pwa-help">
+  <div class="box">
+    <h3>Installer CBMan</h3>
+    <ol>
+      <li>Ouvrez ce site dans <b>Chrome</b> (pas dans Facebook, Messenger, WhatsApp ou Mi Browser).</li>
+      <li>Appuyez sur le menu <b>⋮</b> (3 points, en haut à droite).</li>
+      <li>Choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li>
+      <li>Confirmez avec <b>Installer / Ajouter</b>.</li>
+    </ol>
+    <button type="button" id="pwa-help-close">OK</button>
+  </div>
+</div>
 
 <div class="card">
 
@@ -382,7 +429,7 @@
       </div>
       <div class="menu-item" data-target="screen-c9">
         <div class="icon">GC</div>
-        <div class="txt"><b>Grilles Indiciaires (Corps)</b><span>Médecins, Police, Pénitentiaire, Magistrature…</span></div>
+        <div class="txt"><b>Grilles Indiciaires (Corps)</b><span>Médecins, Police, Magistrature, Université, Commerce…</span></div>
       </div>
       <div class="menu-item" data-target="screen-c9" id="menu-ge">
         <div class="icon">GE</div>
@@ -391,6 +438,10 @@
       <div class="menu-item" data-target="screen-c10">
         <div class="icon">CL</div>
         <div class="txt"><b>Code Localité</b><span>Recherche Code ↔ Localité</span></div>
+      </div>
+      <div class="offwrap">
+        <div id="offStatus" class="stat wait">⏳ Préparation du mode hors ligne…</div>
+        <div class="ver">CBMan · v10 · aucun internet nécessaire, tout reste sur l'appareil</div>
       </div>
     </div>
   </div>
@@ -1933,16 +1984,23 @@ const GRILLES = [
       ["EX6E",1750,4],["EX7E",1850,4],["EX8E",2225,4],["EX9E",2325,4]
     ]
   },
-  {"titre": "GRILLE ENSEIGNANT", "reference": "Grilles indiciaires des enseignants", "colonnes": ["GRADE", "ANNEE REQUISE", "D00A (EDS)", "D06A (EA)", "D88A (INST)", "C00A (Ass.Sce)", "C06A (AS.D)", "C88A (INST)", "B00A (Adj.Sce)", "B88A-DE (INST/ECO · MEPS/PTA)", "B88B (Adj.Adm° · Ad.Adm°/AC)", "A88F (CE)", "A88S (CE/INT.UN · Att.Adm°/AC)", "A88E (PL/PET)", "A88C (PC/IEP)", "A88U (AESR-PC)"], "lignes": [["STOE", 1, 260, 300, 340, 360, 380, 430, 480, 575, 500, 625, 650, 750, 850, 950], ["2C1E", 1, 280, 315, 355, 385, 415, 450, 520, 610, 540, 685, 710, 815, 920, 1035], ["2C2E", 2, 300, 335, 370, 410, 435, 470, 560, 640, 580, 750, 780, 900, 995, 1125], ["2C3E", 2, 320, 350, 385, 440, 455, 490, 600, 670, 620, 820, 850, 970, 1075, 1225], ["1C1E", 3, 340, null, 400, 470, 490, 525, 650, 725, 665, 920, 930, 1105, 1160, 1335], ["1C2E", 2, 360, 395, 415, 500, 515, 545, 700, 770, 715, 1000, 1020, 1195, 1255, 1455], ["1C3E", 2, 380, 415, 435, 530, 540, 570, 750, 815, 765, 1095, 1115, 1290, 1355, 1585], ["PR1E", 3, 410, 440, 455, 560, 570, 600, 810, 860, 825, 1220, 1220, 1390, 1460, 1725], ["PR2E", 2, 445, 460, 475, 595, 605, 620, 875, 910, 885, 1325, 1335, 1500, 1585, 1880], ["PR3E", 2, 480, 490, 495, 635, 640, 645, 945, 965, 950, 1430, 1460, 1610, 1710, 2045], ["EX1E", 3, 515, 515, 515, 675, 675, 675, 1020, 1020, 1020, 1550, 1600, 1750, 1850, 2225], ["EX2E", 2, 675, 675, 675, 1020, 1020, 1020, 1550, 1550, 1550, 1600, 1750, 1850, 2225, 2325]]}
+  {"titre": "GRILLE ENSEIGNANT", "reference": "Grilles indiciaires des enseignants", "colonnes": ["GRADE", "ANNEE REQUISE", "D00A (EDS)", "D06A (EA)", "D88A (INST)", "C00A (Ass.Sce)", "C06A (AS.D)", "C88A (INST)", "B00A (Adj.Sce)", "B88A-DE (INST/ECO · MEPS/PTA)", "B88B (Adj.Adm° · Ad.Adm°/AC)", "A88F (CE)", "A88S (CE/INT.UN · Att.Adm°/AC)", "A88E (PL/PET)", "A88C (PC/IEP)", "A88U (AESR-PC)"], "lignes": [["STOE", 1, 260, 300, 340, 360, 380, 430, 480, 575, 500, 625, 650, 750, 850, 950], ["2C1E", 1, 280, 315, 355, 385, 415, 450, 520, 610, 540, 685, 710, 815, 920, 1035], ["2C2E", 2, 300, 335, 370, 410, 435, 470, 560, 640, 580, 750, 780, 900, 995, 1125], ["2C3E", 2, 320, 350, 385, 440, 455, 490, 600, 670, 620, 820, 850, 970, 1075, 1225], ["1C1E", 3, 340, null, 400, 470, 490, 525, 650, 725, 665, 920, 930, 1105, 1160, 1335], ["1C2E", 2, 360, 395, 415, 500, 515, 545, 700, 770, 715, 1000, 1020, 1195, 1255, 1455], ["1C3E", 2, 380, 415, 435, 530, 540, 570, 750, 815, 765, 1095, 1115, 1290, 1355, 1585], ["PR1E", 3, 410, 440, 455, 560, 570, 600, 810, 860, 825, 1220, 1220, 1390, 1460, 1725], ["PR2E", 2, 445, 460, 475, 595, 605, 620, 875, 910, 885, 1325, 1335, 1500, 1585, 1880], ["PR3E", 2, 480, 490, 495, 635, 640, 645, 945, 965, 950, 1430, 1460, 1610, 1710, 2045], ["EX1E", 3, 515, 515, 515, 675, 675, 675, 1020, 1020, 1020, 1550, 1600, 1750, 1850, 2225], ["EX2E", 2, 675, 675, 675, 1020, 1020, 1020, 1550, 1550, 1550, 1600, 1750, 1850, 2225, 2325]]},
+  {"titre": "ASSISTANT D'ENS SUP, ASSISTANT DE RECHERCHE", "reference": "Cat. 08", "colonnes": ["GRADE", "INDICE", "ANNEE REQUISE"], "lignes": [["ST0E", 2150, 1], ["2C1E", 2300, 2], ["2C2E", 2400, 2], ["2C3E", 2500, 2], ["1C1E", 2650, 2], ["1C2E", 2750, 2], ["1C3E", 2850, 2], ["1C4E", 3000, 2], ["PR1E", 3000, 2], ["PR2E", 3150, 2], ["EX1E", 3300, 2], ["EX2E", 3450, 2], ["EX3E", 3550, 2], ["EX4E", 3650, 2], ["EX5E", 3750, 2], ["EX6E", 3850, 2], ["EX7E", 3950, 2], ["EX8E", 4050, 2], ["EX9E", 4150, 2]]},
+  {"titre": "MAITRE DE CONFERENCES D'ENS SUP, MAITRE DE RECHERCHE", "reference": "Cat. 09", "colonnes": ["GRADE", "INDICE", "ANNEE REQUISE"], "lignes": [["ST0E", 3150, 1], ["2C1E", 3300, 2], ["2C2E", 3400, 2], ["2C3E", 3500, 2], ["1C1E", 3650, 2], ["1C2E", 3750, 2], ["1C3E", 3850, 2], ["PR1E", 4000, 2], ["PR2E", 4150, 2], ["EX1E", 4250, 2], ["EX2E", 4500, 2], ["EX3E", 4600, 2], ["EX4E", 4700, 2], ["EX5E", 4800, 2], ["EX6E", 4900, 2], ["EX7E", 5000, 2], ["EX8E", 5100, 2]]},
+  {"titre": "PROFESSEUR D'ENS SUP, DIR DE RECHERCHE ASSOCIES", "reference": "Cat. 10", "colonnes": ["GRADE", "INDICE", "ANNEE REQUISE"], "lignes": [["ST0E", 3850, 1], ["MC1E", 3850, 1], ["2C1E", 4250, 2], ["MC2E", 4250, 2], ["2C2E", 4350, 2], ["MC3E", 4350, 2], ["2C3E", 4450, 2], ["1C1E", 4600, 2], ["1C2E", 4700, 2], ["1C3E", 4800, 2], ["PR1E", 4950, 2], ["PR2E", 5050, 2], ["EX1E", 5700, 2], ["EX2E", 5800, 2], ["EX3E", 5900, 2], ["EX4E", 6000, 2]]},
+  {"titre": "PROFESSEUR TITULAIRE, DIRECTEUR DE RECHERCHE", "reference": "Cat. 10", "colonnes": ["GRADE", "INDICE", "ANNEE REQUISE"], "lignes": [["PF1E", 6050, 2], ["PF2E", 6250, 2], ["PF3E", 6350, 2], ["PF4E", 6450, 2], ["PF5E", 6550, 2], ["PF6E", 6650, 2], ["PF7E", 6750, 2], ["PF8E", 6850, 2], ["PF9E", 6950, 2]]},
+  {"titre": "CONTROLEUR DU COMMERCE", "reference": "Cat. 04", "colonnes": ["GRADE", "INDICE", "ANNEE REQUISE"], "lignes": [["ST0E", 605, 2], ["2C1E", 665, 2], ["2C2E", 730, 2], ["2C3E", 800, 3], ["1C1E", 880, 2], ["1C2E", 970, 2], ["1C3E", 1065, 2], ["PR1E", 1170, 3], ["PR2E", 1285, 2], ["PR3E", 1410, 2], ["EX0E", 1550, 3], ["EX1E", 1550, 2], ["EX2E", 1600, 4], ["EX3E", 1750, 4], ["EX4E", 1850, 4], ["EX5E", 2225, 4], ["EX6E", 2325, 4], ["EX7E", 2520, 4], ["EX8E", 2620, 4], ["EX9E", 2720, 2]]}
 ];
 
 const GRILLE_ENS_IDX = GRILLES.findIndex(g => g.titre === 'GRILLE ENSEIGNANT');
+const gi = t => GRILLES.findIndex(g => g.titre === t);
 
 const CATEGORIES = [
-  { id:'cat1', label:'Cadres & Services Techniques', sub:'Médecins, A.S.F., Mines, Planificateurs…',
+  { id:'cat1', label:'Cadres & Services Techniques', sub:'Médecins, A.S.F., Mines, Planificateurs, Commerce…',
     items:[ {idx:9,label:'Médecins'}, {idx:1,label:'Administrateurs des Services Financiers (A.S.F.)'},
       {idx:5,label:'Ingénieurs des Mines'}, {idx:15,label:'Planificateurs'},
-      {idx:0,label:'Administrateurs Civils'}, {idx:16,label:'Préposés des Douanes'} ] },
+      {idx:0,label:'Administrateurs Civils'}, {idx:16,label:'Préposés des Douanes'},
+      {idx:gi('CONTROLEUR DU COMMERCE'),label:'Contrôleurs du Commerce'} ] },
   { id:'police', label:'Police', sub:'Agents, Inspecteurs, Officiers, Inspecteurs Généraux',
     items:[ {idx:2,label:'Agents et Brigadiers de Police'}, {idx:7,label:'Inspecteurs de Police'},
       {idx:10,label:'Officiers de Police'}, {idx:6,label:'Inspecteurs Généraux, Contrôleurs & Commissaires'} ] },
@@ -1951,6 +2009,11 @@ const CATEGORIES = [
       {idx:12,label:'Cat. III — Éducateurs Spécialisés'}, {idx:13,label:'Cat. VIII — Inspecteurs Généraux'} ] },
   { id:'magistrat', label:'Magistrature & Judiciaire', sub:'Magistrats, Personnel Judiciaire, Greffiers',
     items:[ {idx:8,label:'Magistrats'}, {idx:14,label:'Personnel Judiciaire (Décret 397-2005)'}, {idx:4,label:'Greffiers'} ] },
+  { id:'univ', label:'Université & Recherche', sub:'Assistants, Maîtres de conférences, Professeurs…',
+    items:[ {idx:gi("ASSISTANT D'ENS SUP, ASSISTANT DE RECHERCHE"),label:'Assistants (Ens. Sup. / Recherche)'},
+      {idx:gi("MAITRE DE CONFERENCES D'ENS SUP, MAITRE DE RECHERCHE"),label:'Maîtres de Conférences / de Recherche'},
+      {idx:gi("PROFESSEUR D'ENS SUP, DIR DE RECHERCHE ASSOCIES"),label:'Professeurs / Directeurs de Recherche Associés'},
+      {idx:gi('PROFESSEUR TITULAIRE, DIRECTEUR DE RECHERCHE'),label:'Professeurs Titulaires / Directeurs de Recherche'} ] },
   { id:'enseignants', label:'Enseignants', sub:'Instituteurs, Professeurs, Chargés d\'enseignement…',
     items:[ {idx:GRILLE_ENS_IDX,label:'Grille Enseignant'} ] }
 ];
@@ -2269,12 +2332,72 @@ c10Render();
 })();
 
 // ================= ENREGISTREMENT SERVICE WORKER (PWA hors-ligne) =================
-if('serviceWorker' in navigator){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch(() => {});
-  });
+async function offStatus(){
+  const el = document.getElementById('offStatus');
+  if(!el) return;
+  const set = (c,t) => { el.className = 'stat ' + c; el.textContent = t; };
+  try{
+    if(!('serviceWorker' in navigator) || !window.caches){
+      set('warn','⚠ Ce navigateur ne gère pas le mode hors ligne complet.'); return;
+    }
+    let ready = false;
+    for(const k of await caches.keys()){
+      if(k.indexOf('sp-outils-') !== 0) continue;
+      const c = await caches.open(k);
+      if(await c.match('./index.html', {ignoreSearch:true})){ ready = true; break; }
+    }
+    if(ready && navigator.serviceWorker.controller) set('ok','✔ Prêt : l\'application fonctionne sans connexion internet');
+    else if(ready) set('ok','✔ Prêt : fermez puis rouvrez l\'application pour activer le mode hors ligne');
+    else set('wait','⏳ Préparation du mode hors ligne… gardez internet quelques secondes');
+  }catch(e){ set('warn','⚠ Vérification hors ligne impossible.'); }
 }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js', {scope:'./'})
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => { offStatus(); setTimeout(offStatus, 2500); })
+    .catch(() => offStatus());
+  navigator.serviceWorker.addEventListener('controllerchange', offStatus);
+} else { offStatus(); }
+window.addEventListener('online', () => setTimeout(offStatus, 800));
+
+// ================= BOUTON INSTALLER (PWA) =================
+(function(){
+  const btn = document.getElementById('pwa-install-btn');
+  const help = document.getElementById('pwa-help');
+  const helpClose = document.getElementById('pwa-help-close');
+  let deferredPrompt = null;
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone()) return;           // déjà installée : on n'affiche rien
+  btn.style.display = 'flex';           // visible tant que non installée
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  btn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch(e) {}
+      deferredPrompt = null;
+    } else {
+      help.style.display = 'flex';      // secours : mode d'emploi manuel
+    }
+  });
+
+  helpClose.addEventListener('click', () => { help.style.display = 'none'; });
+
+  window.addEventListener('appinstalled', () => {
+    btn.style.display = 'none';
+    deferredPrompt = null;
+  });
+})();
 </script>
+
 
 </body>
 </html>
