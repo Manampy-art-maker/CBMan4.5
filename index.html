@@ -324,6 +324,15 @@
   .gl-view{display:none;}
   .gl-view.active{display:block;}
 
+  /* ===== Avancement avant retraite (CNP / Droit d'installation) ===== */
+  .avct-box{margin-top:18px;padding:14px;border:1px dashed var(--gold);border-radius:12px;background:rgba(199,150,44,.08);}
+  .avct-title{font-weight:700;color:var(--navy);font-size:14px;letter-spacing:.3px;}
+  .avct-now{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #E2DCCB;font-size:14px;line-height:1.5;}
+  .avct-now.muted{color:#6b7686;}
+  .avct-alert{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--err-bg);border:1.5px solid var(--err);color:var(--err);font-weight:600;font-size:14px;line-height:1.55;text-align:left;}
+  .avct-alert .t{display:block;font-weight:800;font-size:15px;margin-bottom:4px;}
+  .avct-alert .step{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(178,58,46,.45);}
+  .avct-none{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--ok-bg);border:1.5px solid var(--ok);color:var(--ok);font-weight:600;font-size:14px;line-height:1.55;text-align:left;}
   /* ===== Etat du mode hors ligne ===== */
   .offwrap{margin-top:16px;text-align:center;}
   .stat{display:inline-block;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid;line-height:1.35;}
@@ -413,7 +422,7 @@
       </div>
       <div class="menu-item" data-target="screen-c5">
         <div class="icon">CN</div>
-        <div class="txt"><b>Calcul CNP</b><span>Compensatrice de congés non pris</span></div>
+        <div class="txt"><b>Calcul CNP</b><span>Compensatrice de congés non pris — EFA / ELD</span></div>
       </div>
       <div class="menu-item" data-target="screen-c6">
         <div class="icon">AT</div>
@@ -441,7 +450,7 @@
       </div>
       <div class="offwrap">
         <div id="offStatus" class="stat wait">⏳ Préparation du mode hors ligne…</div>
-        <div class="ver">CBMan · v10 · aucun internet nécessaire, tout reste sur l'appareil</div>
+        <div class="ver">CBMan · v12 · aucun internet nécessaire, tout reste sur l'appareil</div>
       </div>
     </div>
   </div>
@@ -461,6 +470,8 @@
       <label for="c1-service">Date d'entrée</label>
       <input type="text" id="c1-service" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10">
       <div class="hint">Format attendu : jj/mm/aaaa</div>
+
+      <div id="c1-av-mount"></div>
 
       <div class="buttons">
         <button class="action btn-gold" id="c1-calc">CALCULER</button>
@@ -566,6 +577,13 @@
     <div class="body">
       <button class="back-btn" data-back>&larr; Menu</button>
 
+      <label>Type de CNP</label>
+      <div class="toggle-group">
+        <div class="toggle-btn active" id="c5-mode-efa">CNP EFA</div>
+        <div class="toggle-btn" id="c5-mode-eld">CNP ELD</div>
+      </div>
+
+      <div class="mode-section active" id="c5-sec-efa">
       <label>Décision 1</label>
       <div class="toggle-group" id="c5-d1-group">
         <div class="toggle-btn active" data-value="complet">Complet (12 mois)</div>
@@ -587,6 +605,42 @@
       <label for="c5-retraite">Date de retraite</label>
       <input type="text" id="c5-retraite" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10">
       <div class="hint">Format daty : jj/mm/aaaa — pour la/les Décision(s) Incomplet(es)</div>
+
+      <div id="c5-av-mount"></div>
+      </div>
+
+      <div class="mode-section" id="c5-sec-eld">
+      <label>Décision 1</label>
+      <div class="toggle-group" id="c5e-d1-group">
+        <div class="toggle-btn active" data-value="complet">Complet (12 mois)</div>
+        <div class="toggle-btn" data-value="incomplet">Incomplet</div>
+      </div>
+      <div id="c5e-d1-wrap" style="display:none">
+        <label for="c5e-d1-date">Date de décision 1</label>
+        <input type="text" id="c5e-d1-date" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10">
+      </div>
+
+      <label>Décision 2</label>
+      <div class="toggle-group" id="c5e-d2-group">
+        <div class="toggle-btn active" data-value="complet">Complet (12 mois)</div>
+        <div class="toggle-btn" data-value="incomplet">Incomplet</div>
+      </div>
+      <div id="c5e-d2-wrap" style="display:none">
+        <label for="c5e-d2-date">Date de décision 2</label>
+        <input type="text" id="c5e-d2-date" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10">
+      </div>
+
+      <label>Décision 3</label>
+      <div class="toggle-group" id="c5e-d3-group">
+        <div class="toggle-btn active" data-value="complet">Complet (12 mois)</div>
+        <div class="toggle-btn" data-value="incomplet">Incomplet</div>
+      </div>
+      <div id="c5e-d3-wrap" style="display:none">
+        <label for="c5e-d3-date">Date de décision 3</label>
+        <input type="text" id="c5e-d3-date" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10">
+      </div>
+      <div class="hint">CNP ELD : le CNP dépend de la date de décision — Complet = 30 jours ; Incomplet : indiquer la date de décision (format jj/mm/aaaa)</div>
+      </div>
 
       <div class="buttons">
         <button class="action btn-gold" id="c5-calc">CALCULER</button>
@@ -988,6 +1042,7 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
       const service = document.getElementById('c1-service').value;
       parseDate(retraite);
       parseDate(service);
+      const av = window.AVCT.html('c1', retraite);
 
       const [annees, mois, jours] = diffExact(retraite, service);
 
@@ -1015,9 +1070,9 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
         `<span class="section-title">Ancienneté</span>` +
         `<b>${annees}</b> Ans <b>${mois}</b> Mois <b>${jours}</b> Jours` +
         `<span class="section-title second">Droit installation</span>` +
-        `<b>${total_mois}</b> Mois <b>${reste_jours}</b> Jours`;
+        `<b>${total_mois}</b> Mois <b>${reste_jours}</b> Jours` + av;
     } catch(e){
-      errorEl.textContent = "Erreur : Format jj/mm/aaaa";
+      errorEl.textContent = window.AVCT.err(e);
       resultEl.classList.add('empty');
       resultEl.innerHTML = "";
     }
@@ -1025,6 +1080,7 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
   function reset(){
     document.getElementById('c1-retraite').value = "";
     document.getElementById('c1-service').value = "";
+    window.AVCT.reset('c1');
     document.getElementById('c1-error').textContent = "";
     const r = document.getElementById('c1-result');
     r.classList.add('empty'); r.innerHTML = "";
@@ -1282,6 +1338,29 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
     return 2.5; // 28-30
   }
 
+  // ===== Type de CNP : EFA (date de retraite) ou ELD (date de décision) =====
+  let cnpMode = 'efa';
+  const eldStatus = {1:'complet', 2:'complet', 3:'complet'};
+  [1,2,3].forEach(n => {
+    setupToggleGroup('c5e-d' + n + '-group', v => {
+      eldStatus[n] = v;
+      document.getElementById('c5e-d' + n + '-wrap').style.display = (v === 'incomplet') ? 'block' : 'none';
+    });
+    document.getElementById('c5e-d' + n + '-date').addEventListener('input', autoFormatDate);
+  });
+  function setCnpMode(m){
+    cnpMode = m;
+    document.getElementById('c5-mode-efa').classList.toggle('active', m === 'efa');
+    document.getElementById('c5-mode-eld').classList.toggle('active', m === 'eld');
+    document.getElementById('c5-sec-efa').classList.toggle('active', m === 'efa');
+    document.getElementById('c5-sec-eld').classList.toggle('active', m === 'eld');
+    document.getElementById('c5-error').textContent = "";
+    const r = document.getElementById('c5-result');
+    r.classList.add('empty'); r.innerHTML = "";
+  }
+  document.getElementById('c5-mode-efa').addEventListener('click', () => setCnpMode('efa'));
+  document.getElementById('c5-mode-eld').addEventListener('click', () => setCnpMode('eld'));
+
   // Décision Incomplet : compté depuis Janvier jusqu'au mois de la date de retraite
   function partiel(dateRetraite){
     const M = dateRetraite.getMonth() + 1; // 1-12
@@ -1291,7 +1370,36 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
     return Math.round(val * 100) / 100;
   }
 
+  function calculerELD(){
+    const errorEl = document.getElementById('c5-error');
+    const resultEl = document.getElementById('c5-result');
+    errorEl.textContent = "";
+    try{
+      let total = 0, html = '';
+      [1,2,3].forEach(n => {
+        let val, titre = 'Décision ' + n;
+        if(eldStatus[n] === 'complet'){
+          val = 30;
+        } else {
+          const dt = parseDate(document.getElementById('c5e-d' + n + '-date').value);
+          val = partiel(dt);
+          titre += ' · ' + formatDate(dt) + ' (Incomplet)';
+        }
+        total += val;
+        html += `<span class="section-title${n > 1 ? ' second' : ''}">${titre}</span>${val} jours`;
+      });
+      total = Math.round(total * 100) / 100;
+      resultEl.classList.remove('empty');
+      resultEl.innerHTML = html + `<span class="section-title second">TOTAL CNP ELD</span><b>${total} jours</b>`;
+    } catch(e){
+      errorEl.textContent = window.AVCT.err(e);
+      resultEl.classList.add('empty');
+      resultEl.innerHTML = "";
+    }
+  }
+
   function calculer(){
+    if(cnpMode === 'eld'){ calculerELD(); return; }
     const errorEl = document.getElementById('c5-error');
     const resultEl = document.getElementById('c5-result');
     errorEl.textContent = "";
@@ -1310,21 +1418,28 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
       const d2 = valDecision(d2status);
       const d3 = valDecision(d3status);
       const total = Math.round((d1 + d2 + d3) * 100) / 100;
+      const av = window.AVCT.html('c5', document.getElementById('c5-retraite').value);
 
       resultEl.classList.remove('empty');
       resultEl.innerHTML =
         `<span class="section-title">Décision 1${d1status==='incomplet'?' (Incomplet)':''}</span>${d1} jours` +
         `<span class="section-title second">Décision 2${d2status==='incomplet'?' (Incomplet)':''}</span>${d2} jours` +
         `<span class="section-title second">Décision 3${d3status==='incomplet'?' (Incomplet)':''}</span>${d3} jours` +
-        `<span class="section-title second">TOTAL CNP</span><b>${total} jours</b>`;
+        `<span class="section-title second">TOTAL CNP</span><b>${total} jours</b>` + av;
     } catch(e){
-      errorEl.textContent = "Erreur : Format jj/mm/aaaa";
+      errorEl.textContent = window.AVCT.err(e);
       resultEl.classList.add('empty');
       resultEl.innerHTML = "";
     }
   }
   function reset(){
     document.getElementById('c5-retraite').value = "";
+    window.AVCT.reset('c5');
+    [1,2,3].forEach(n => {
+      resetAvancementToggle('c5e-d' + n + '-group'); eldStatus[n] = 'complet';
+      document.getElementById('c5e-d' + n + '-date').value = "";
+      document.getElementById('c5e-d' + n + '-wrap').style.display = 'none';
+    });
     resetAvancementToggle('c5-d1-group'); d1status = 'complet';
     resetAvancementToggle('c5-d2-group'); d2status = 'complet';
     resetAvancementToggle('c5-d3-group'); d3status = 'complet';
@@ -1461,6 +1576,8 @@ function setupBonifTypeSelect(selectId, moisId, joursId){
     "AUX III": {1:356, 2:372, 3:388, 4:404, 5:420, 6:438, 7:455, 8:477, 9:499},
     "AUX IV":  {1:420, 2:438, 3:455, 4:473, 5:499, 6:530, 7:560, 8:591, 9:619}
   };
+
+  window.CB_GRILLES = { table, anneeRequise, tableAux };
 
   let mode = 'fonc';
 
@@ -2332,6 +2449,191 @@ c10Render();
 })();
 
 // ================= ENREGISTREMENT SERVICE WORKER (PWA hors-ligne) =================
+
+/* =========================================================
+   AVANCEMENT AVANT RETRAITE (Droit d'installation + CNP)
+   Grade / indice automatiques selon la Grille Indiciaire (calcul 7)
+   ========================================================= */
+(function(){
+  const G = window.CB_GRILLES;
+  const ORDER = Object.keys(G.table);                 // du plus haut au plus bas
+  const CATS = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  const AUX_YEARS = 2;                                // avancement d'échelon des auxiliaires
+  const ord = n => (n === 1 ? '1er' : n + 'ème');
+
+  function gradeLabel(g){
+    if(g === 'STOE') return 'Stagiaire';
+    const m = /^(2C|1C|PR|EX)(\d)E$/.exec(g);
+    if(!m) return g;
+    const cls = {'2C':'2ème Classe', '1C':'1er Classe', 'PR':'Principal', 'EX':'Exceptionnel'}[m[1]];
+    return cls + ' ' + ord(parseInt(m[2],10)) + ' Échelon';
+  }
+  function addYears(d, n){
+    const y = d.getFullYear() + n, m = d.getMonth(), j = d.getDate();
+    const t = new Date(y, m, j);
+    return (t.getMonth() !== m) ? new Date(y, m + 1, 0) : t;
+  }
+  const $ = id => document.getElementById(id);
+  const opt = (v, t) => `<option value="${v}">${t}</option>`;
+
+  function markup(p){
+    return `
+    <div class="avct-box">
+      <div class="avct-title">Avancement avant la retraite</div>
+      <div class="hint">Facultatif : laissez vide pour ne pas vérifier l'avancement</div>
+
+      <label for="${p}-derniere">Date dernière situation</label>
+      <input type="text" id="${p}-derniere" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10">
+
+      <div class="toggle-group">
+        <div class="toggle-btn active" id="${p}-av-fonc">Fonctionnaire</div>
+        <div class="toggle-btn" id="${p}-av-aux">Auxiliaire (EFA)</div>
+      </div>
+
+      <div class="mode-section active" id="${p}-av-sec-fonc">
+        <label for="${p}-av-grade">Grade</label>
+        <select id="${p}-av-grade">${opt('', '-- Grade --') + ORDER.map(g => opt(g, g)).join('')}</select>
+        <label for="${p}-av-cat">Catégorie</label>
+        <select id="${p}-av-cat">${opt('', '-- Catégorie --') + CATS.map(c => opt(c, c)).join('')}</select>
+      </div>
+
+      <div class="mode-section" id="${p}-av-sec-aux">
+        <label for="${p}-av-auxcat">Auxiliaire</label>
+        <select id="${p}-av-auxcat">${opt('', '-- Auxiliaire --') + Object.keys(G.tableAux).map(a => opt(a, a)).join('')}</select>
+        <label for="${p}-av-ech">Échelon</label>
+        <select id="${p}-av-ech">${opt('', '-- Échelon --') + [1,2,3,4,5,6,7,8,9].map(e => opt(e, e)).join('')}</select>
+      </div>
+
+      <div class="avct-now muted" id="${p}-av-now"></div>
+    </div>`;
+  }
+
+  const modes = {};   // prefix -> 'fonc' | 'aux'
+
+  function current(p){
+    if(modes[p] === 'aux'){
+      const a = $(p + '-av-auxcat').value, e = $(p + '-av-ech').value;
+      if(!a || !e) return null;
+      return { mode:'aux', aux:a, ech:parseInt(e,10) };
+    }
+    const g = $(p + '-av-grade').value, c = $(p + '-av-cat').value;
+    if(!g || !c) return null;
+    return { mode:'fonc', grade:g, cat:c };
+  }
+  function indiceOf(st){
+    return st.mode === 'aux' ? G.tableAux[st.aux][st.ech] : G.table[st.grade][st.cat];
+  }
+  function labelOf(st){
+    return st.mode === 'aux' ? `${st.aux} — Échelon ${st.ech}` : gradeLabel(st.grade);
+  }
+  function showNow(p){
+    const el = $(p + '-av-now');
+    const st = current(p);
+    if(!st){
+      el.classList.add('muted');
+      el.textContent = modes[p] === 'aux' ? "Choisissez l'auxiliaire et l'échelon" : 'Choisissez le grade et la catégorie';
+      return;
+    }
+    const ind = indiceOf(st);
+    el.classList.remove('muted');
+    el.innerHTML = `<b>Grade :</b> ${labelOf(st)}<br><b>Indice :</b> ${(ind === null || ind === undefined) ? 'N/A' : ind}`;
+  }
+
+  function setMode(p, m){
+    modes[p] = m;
+    $(p + '-av-fonc').classList.toggle('active', m === 'fonc');
+    $(p + '-av-aux').classList.toggle('active', m === 'aux');
+    $(p + '-av-sec-fonc').classList.toggle('active', m === 'fonc');
+    $(p + '-av-sec-aux').classList.toggle('active', m === 'aux');
+    showNow(p);
+  }
+
+  function mount(p){
+    $(p + '-av-mount').innerHTML = markup(p);
+    modes[p] = 'fonc';
+    $(p + '-derniere').addEventListener('input', autoFormatDate);
+    ['-av-grade','-av-cat','-av-auxcat','-av-ech'].forEach(sfx => $(p + sfx).addEventListener('change', () => showNow(p)));
+    $(p + '-av-fonc').addEventListener('click', () => setMode(p, 'fonc'));
+    $(p + '-av-aux').addEventListener('click', () => setMode(p, 'aux'));
+    showNow(p);
+  }
+
+  function reset(p){
+    $(p + '-derniere').value = '';
+    ['-av-grade','-av-cat','-av-auxcat','-av-ech'].forEach(sfx => { $(p + sfx).value = ''; });
+    setMode(p, 'fonc');
+  }
+
+  function html(p, retraiteStr){
+    const dStr = $(p + '-derniere').value.trim();
+    if(!dStr) return '';
+    const derniere = parseDate(dStr);
+    if(!retraiteStr || !retraiteStr.trim()) throw new Error('retraite');
+    const retraite = parseDate(retraiteStr);
+    const st = current(p);
+    if(!st) throw new Error('grade');
+
+    const steps = [];
+    let cur = derniere;
+    let nextDate = null;           // prochaine date d'effet (après la retraite)
+    let finished = false;          // plus de grade supérieur
+
+    if(st.mode === 'fonc'){
+      let idx = ORDER.indexOf(st.grade);
+      while(true){
+        if(idx <= 0){ finished = true; break; }
+        const yrs = G.anneeRequise[ORDER[idx]];
+        const eff = addYears(cur, yrs);
+        const ng = ORDER[idx - 1];
+        const ni = G.table[ng][st.cat];
+        if(ni === null || ni === undefined){ finished = true; break; }
+        if(eff > retraite){ nextDate = eff; break; }
+        steps.push({ date:eff, yrs, grade:gradeLabel(ng), indice:ni });
+        cur = eff; idx--;
+        if(steps.length >= 15) break;
+      }
+    } else {
+      let e = st.ech;
+      while(true){
+        if(e >= 9){ finished = true; break; }
+        const eff = addYears(cur, AUX_YEARS);
+        const ni = G.tableAux[st.aux][e + 1];
+        if(eff > retraite){ nextDate = eff; break; }
+        steps.push({ date:eff, yrs:AUX_YEARS, grade:`${st.aux} — Échelon ${e + 1}`, indice:ni });
+        cur = eff; e++;
+        if(steps.length >= 15) break;
+      }
+    }
+
+    const ind = indiceOf(st);
+    const now = `Dernière situation : <b>${formatDate(derniere)}</b><br>Grade : <b>${labelOf(st)}</b> · Indice : <b>${(ind === null || ind === undefined) ? 'N/A' : ind}</b>`;
+
+    if(steps.length){
+      const many = steps.length > 1;
+      return `<div class="avct-alert"><span class="t">Mbola afaka manao avancement</span>${now}` +
+        steps.map((s, i) =>
+          `<span class="step">${many ? 'Avancement ' + (i + 1) + '<br>' : ''}` +
+          `Nouvelle date d'effet : <b>${formatDate(s.date)}</b> (${s.yrs} an${s.yrs > 1 ? 's' : ''})<br>` +
+          `Grade : <b>${s.grade}</b><br>Indice : <b>${s.indice}</b></span>`).join('') +
+        `</div>`;
+    }
+    const tail = (finished || !nextDate)
+      ? "Efa any amin'ny grade farany."
+      : `Avancement manaraka : ${formatDate(nextDate)} (aorian'ny retraite).`;
+    return `<div class="avct-none"><span style="display:block;font-weight:800;font-size:15px;margin-bottom:4px">Tsy afaka manao avancement intsony alohan'ny retraite</span>${now}<br>${tail}</div>`;
+  }
+
+  function err(e){
+    if(e && e.message === 'retraite') return "Erreur : indiquez la date de retraite pour vérifier l'avancement";
+    if(e && e.message === 'grade') return "Erreur : choisissez le grade et la catégorie (ou l'auxiliaire et l'échelon)";
+    return "Erreur : Format jj/mm/aaaa";
+  }
+
+  mount('c1');
+  mount('c5');
+  window.AVCT = { html, reset, err };
+})();
+
 async function offStatus(){
   const el = document.getElementById('offStatus');
   if(!el) return;
