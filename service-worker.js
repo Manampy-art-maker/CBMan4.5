@@ -1,6 +1,6 @@
 /* CBMan - Service Worker : fonctionnement 100 % hors ligne */
 const PREFIX = 'sp-outils-';
-const CACHE_NAME = PREFIX + 'v12';
+const CACHE_NAME = PREFIX + 'v14';
 
 /* Fichier indispensable : s'il échoue, l'installation est refusée puis retentée plus tard */
 const REQUIRED = ['./index.html'];

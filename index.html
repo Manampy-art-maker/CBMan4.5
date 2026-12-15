@@ -450,7 +450,7 @@
       </div>
       <div class="offwrap">
         <div id="offStatus" class="stat wait">⏳ Préparation du mode hors ligne…</div>
-        <div class="ver">CBMan · v12 · aucun internet nécessaire, tout reste sur l'appareil</div>
+        <div class="ver">CBMan · v14 · aucun internet nécessaire, tout reste sur l'appareil</div>
       </div>
     </div>
   </div>
@@ -2459,6 +2459,22 @@ c10Render();
   const ORDER = Object.keys(G.table);                 // du plus haut au plus bas
   const CATS = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
   const AUX_YEARS = 2;                                // avancement d'échelon des auxiliaires
+  // Reclassement indiciaire après EX2E :
+  //  - Catégories I à VII : tous les 4 ans, l'indice EX2E de la catégorie supérieure (I → II → … → VIII)
+  //  - Catégorie VIII : tous les 2 ans, +100 sur le dernier indice
+  function reclassNext(cat, ind){
+    const i = CATS.indexOf(cat);
+    if(i >= 0 && i <= 6){
+      const nc = CATS[i + 1];
+      const ni = G.table['EX2E'][nc];
+      if(ni === null || ni === undefined) return null;
+      return { years:4, cat:nc, indice:ni, catChanged:true, add:0 };
+    }
+    if(cat === 'VIII' && ind !== null && ind !== undefined){
+      return { years:2, cat:'VIII', indice:ind + 100, catChanged:false, add:100 };
+    }
+    return null;
+  }
   const ord = n => (n === 1 ? '1er' : n + 'ème');
 
   function gradeLabel(g){
@@ -2580,17 +2596,30 @@ c10Render();
 
     if(st.mode === 'fonc'){
       let idx = ORDER.indexOf(st.grade);
+      let curInd = G.table[ORDER[idx]][st.cat];
+      let curCat = st.cat;
       while(true){
-        if(idx <= 0){ finished = true; break; }
-        const yrs = G.anneeRequise[ORDER[idx]];
-        const eff = addYears(cur, yrs);
+        if(steps.length >= 15) break;
+        if(idx <= 0){
+          // Dernier grade (EX2E) : reclassement indiciaire pour les catégories VII et VIII
+          const rc = reclassNext(curCat, curInd);
+          if(!rc){ finished = true; break; }
+          const eff = addYears(cur, rc.years);
+          if(eff > retraite){ nextDate = eff; break; }
+          curCat = rc.cat; curInd = rc.indice;
+          steps.push({ date:eff, yrs:rc.years, grade:gradeLabel(ORDER[0]) + ' (Reclassement indiciaire)',
+                       indice:curInd, cat:rc.cat, catChanged:rc.catChanged, add:rc.add, reclass:true });
+          cur = eff;
+          continue;
+        }
         const ng = ORDER[idx - 1];
         const ni = G.table[ng][st.cat];
         if(ni === null || ni === undefined){ finished = true; break; }
+        const yrs = G.anneeRequise[ng];           // années requises pour atteindre le grade suivant
+        const eff = addYears(cur, yrs);
         if(eff > retraite){ nextDate = eff; break; }
         steps.push({ date:eff, yrs, grade:gradeLabel(ng), indice:ni });
-        cur = eff; idx--;
-        if(steps.length >= 15) break;
+        cur = eff; idx--; curInd = ni;
       }
     } else {
       let e = st.ech;
@@ -2614,7 +2643,10 @@ c10Render();
         steps.map((s, i) =>
           `<span class="step">${many ? 'Avancement ' + (i + 1) + '<br>' : ''}` +
           `Nouvelle date d'effet : <b>${formatDate(s.date)}</b> (${s.yrs} an${s.yrs > 1 ? 's' : ''})<br>` +
-          `Grade : <b>${s.grade}</b><br>Indice : <b>${s.indice}</b></span>`).join('') +
+          `Grade : <b>${s.grade}</b><br>` +
+          (s.catChanged ? `Catégorie : <b>${s.cat}</b><br>` : '') +
+          `Indice : <b>${s.indice}</b>${s.reclass && s.add ? ' (+' + s.add + ')' : ''}` +
+          `</span>`).join('') +
         `</div>`;
     }
     const tail = (finished || !nextDate)
